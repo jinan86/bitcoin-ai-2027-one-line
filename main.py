@@ -28,21 +28,26 @@ MIN_LEN = 1
 MAX_LEN = 180
 
 
-def main() -> int:
-    line = ENTRY.strip()
+def validate_entry(line: str) -> str | None:
+    """Return an error message when the line is not a valid entry, else None."""
     if not (MIN_LEN <= len(line) <= MAX_LEN):
-        print(f"entry length {len(line)} outside {MIN_LEN}-{MAX_LEN}", file=sys.stderr)
-        return 1
+        return f"entry length {len(line)} outside {MIN_LEN}-{MAX_LEN}"
     if not line.strip():
-        print("entry is blank", file=sys.stderr)
-        return 1
+        return "entry is blank"
     if "\n" in line or "\r" in line:
-        print("entry must be a single line", file=sys.stderr)
-        return 1
+        return "entry must be a single line"
     for token in ("Bitcoin", "AI", "2027"):
         if token not in line:
-            print(f"entry is missing required token: {token}", file=sys.stderr)
-            return 1
+            return f"entry is missing required token: {token}"
+    return None
+
+
+def main() -> int:
+    line = ENTRY.strip()
+    error = validate_entry(line)
+    if error is not None:
+        print(error, file=sys.stderr)
+        return 1
     out_dir = "/output"
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
